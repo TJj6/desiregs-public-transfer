@@ -1,0 +1,52 @@
+name: Publish official DeSiRe-GS resources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install gdown
+        run: python -m pip install --no-cache-dir gdown
+
+      - name: Download official public Google Drive folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloaded
+          gdown --folder --no-cookies -O downloaded "https://drive.google.com/drive/folders/1fHQJy0cq9ofADpCxtlfmpCh6nCpcw-mH"
+
+      - name: Verify downloaded files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh downloaded
+          test -f downloaded/084.zip
+          test -f downloaded/ckpt.zip
+          sha256sum downloaded/084.zip downloaded/ckpt.zip | tee downloaded/SHA256SUMS.txt
+
+      - name: Publish temporary GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="transfer-${{ github.run_id }}"
+          gh release create "$tag" \
+            downloaded/084.zip \
+            downloaded/ckpt.zip \
+            downloaded/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "DeSiRe-GS official public resources" \
+            --notes "Temporary transfer of the public sample and checkpoint from the official README. Delete after verification."
