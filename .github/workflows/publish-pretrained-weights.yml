@@ -1,0 +1,52 @@
+name: Publish DeSiRe-GS pretrained weights
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Download official pretrained resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+
+          curl -L --fail --retry 10 --retry-delay 5 -o assets/dinov2_vits14_reg4_pretrain.pth \
+            "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14_reg4/dinov2_vits14_reg4_pretrain.pth"
+
+          curl -L --fail --retry 10 --retry-delay 5 -o assets/dinov2_reg_small_finetuned.pth \
+            "https://huggingface.co/yuanwenyue/FiT3D/resolve/main/dinov2_reg_small_finetuned.pth"
+
+          curl -L --fail --retry 10 --retry-delay 5 -o assets/FiT3D-main.zip \
+            "https://github.com/ywyue/FiT3D/archive/refs/heads/main.zip"
+
+          curl -L --fail --retry 10 --retry-delay 5 -o assets/vit_small_patch14_reg4_dinov2.safetensors \
+            "https://huggingface.co/timm/vit_small_patch14_reg4_dinov2.lvd142m/resolve/main/model.safetensors"
+
+          ls -lh assets
+          sha256sum assets/* | tee assets/SHA256SUMS.txt
+
+      - name: Publish temporary weights release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="pretrained-weights-${{ github.run_id }}"
+
+          gh release create "$tag" \
+            assets/dinov2_vits14_reg4_pretrain.pth \
+            assets/dinov2_reg_small_finetuned.pth \
+            assets/FiT3D-main.zip \
+            assets/vit_small_patch14_reg4_dinov2.safetensors \
+            assets/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "DeSiRe-GS pretrained weights" \
+            --notes "Temporary transfer of public pretrained resources needed by DeSiRe-GS evaluation."
