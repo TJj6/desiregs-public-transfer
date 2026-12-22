@@ -19,7 +19,7 @@ jobs:
           mkdir -p assets
 
           curl -L --fail --retry 10 --retry-delay 5 -o assets/dinov2_vits14_reg4_pretrain.pth \
-            "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14_reg4/dinov2_vits14_reg4_pretrain.pth"
+            "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_reg4_pretrain.pth"
 
           curl -L --fail --retry 10 --retry-delay 5 -o assets/dinov2_reg_small_finetuned.pth \
             "https://huggingface.co/yuanwenyue/FiT3D/resolve/main/dinov2_reg_small_finetuned.pth"
